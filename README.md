@@ -10,12 +10,12 @@ Reefglass is an offline, zero-dependency saltwater aquarium simulator for browse
 
 ## Start here: your first Reefglass PR
 
-Try the live demo above, then pick one of these browser tasks. No Xcode or account is needed to try the demo.
+Try the live demo above, then pick a starter task. Neither requires Xcode.
 
-- **[Make Ocean volume easier to reach on touch (#87)](https://github.com/opethlike/reefglass-aquarium/issues/87)**: Let people adjust the waves without turning them off first. Start here for a small UI fix.
-- **[Show who's visiting in Drifting Reef (#7)](https://github.com/opethlike/reefglass-aquarium/issues/7)**: Show the names of the fish and invertebrates currently visiting the reef.
+- **[Browser UI: Show only animals in My Reef (#8)](https://github.com/opethlike/reefglass-aquarium/issues/8)**: Add a resident filter to the animal picker. Try it locally with a Kole tang and a snail.
+- **[Node.js: Run the tests on pull requests (#10)](https://github.com/opethlike/reefglass-aquarium/issues/10)**: Help contributors see whether their changes pass the existing test suite on Node 22.
 
-Check the issue is still open and comment before starting so nobody duplicates your work. [Contributor setup and browser smoke test](CONTRIBUTING.md).
+Check the issue for current availability and comment before starting so nobody duplicates your work. [Contributor setup and browser smoke test](CONTRIBUTING.md).
 
 ![A blue tang and clownfish swimming above coral in Reefglass](Reefglass%20Preview.jpg)
 
