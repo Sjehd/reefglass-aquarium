@@ -43,6 +43,7 @@ if(sharedHash){
     $('shared-text').textContent='Viewing a shared reef('+state.fish.length+'fish.'+state.inverts.length+' inverts)'
     $('shared-banner').hidden=false
     scene?.draw()
+    refresh()
   })
 }
 async function readSharedReef(hash){
@@ -142,10 +143,10 @@ let matches=[],page=0,lastFilter,lastView;
 function refresh(){
   const reef=state.drift??state;
   $('population').textContent=state.drift && !reef.fish.length && !reef.inverts.length?'Awaiting the first visitor':
-    reef.fish.length+' fish · '+reef.inverts.length+(reef.inverts.length===1?' invertebrate':' invertebrates');
+    reef.fish.length+' fish Â· '+reef.inverts.length+(reef.inverts.length===1?' invertebrate':' invertebrates');
   $('collection-total').textContent=$('population').textContent;
   const query=normalizeAnimalSearch($('search-animals').value);
-  const residentTypes=residentTypeSet(reef.fish,reef.inverts);
+  const residentTypes=new Set([...reef.fish,...reef.inverts].map(animal=>animal.type).filter(Boolean));
   const residentKey=residentsOnly?[...residentTypes].sort().join(','):'';
   const filterKey=[group,query,$('reef-rating').value,residentsOnly,residentKey].join('|');
   const filterChanged=filterKey!==lastFilter;
@@ -169,7 +170,7 @@ function refresh(){
       card.querySelector('.latin').textContent=animal.latin;
       const rating=animal.rating==='With Caution'?'Reef with caution':
         animal.rating==='Yes'?'Reef compatible':'Unrated';
-      card.querySelector('.rating').textContent=animal.source?rating+' · LiveAquaria':rating;
+      card.querySelector('.rating').textContent=animal.source?rating+' Â· LiveAquaria':rating;
       fragment.append(card);
     }
     $('cards').replaceChildren(fragment);
@@ -190,7 +191,7 @@ function refresh(){
     if(isFish && stage==='young' && n){
       const sizes=residents.map(f=>Number(Reef.currentLength(f,state.time).toFixed(1)));
       const lo=Math.min(...sizes),hi=Math.max(...sizes);
-      count.textContent+=' · '+lo+(lo===hi?'':'–'+hi)+' cm';
+      count.textContent+=' Â· '+lo+(lo===hi?'':'â'+hi)+' cm';
     }
     const image=el.querySelector('img'),preview=stage==='young' && isFish && scene?.youngPortrait(type);
     if(image.dataset.young!==String(!!preview)){
