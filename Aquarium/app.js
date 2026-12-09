@@ -134,7 +134,7 @@ if(state.waterSound){
     if(state.waterSound && !water.playing)water.set(true).catch(()=>{});
   },{once:true});
 }
-let group='fish',stage='mature';
+let group='fish',stage='mature',residentsOnly=false;
 $('growth-note').textContent='Young fish grow to adult size over '+Reef.growthSeconds/3600+' hours while the reef runs.';
 const searchable=Object.fromEntries(Object.entries(animals).map(([id,a])=>[id,normalizeAnimalSearch(a.name+' '+a.latin)]));
 const pageSize=32;
@@ -145,13 +145,16 @@ function refresh(){
     reef.fish.length+' fish · '+reef.inverts.length+(reef.inverts.length===1?' invertebrate':' invertebrates');
   $('collection-total').textContent=$('population').textContent;
   const query=normalizeAnimalSearch($('search-animals').value);
-  const filterKey=[group,query,$('reef-rating').value].join('|');
+  const residentTypes=residentTypeSet(reef.fish,reef.inverts);
+  const residentKey=residentsOnly?[...residentTypes].sort().join(','):'';
+  const filterKey=[group,query,$('reef-rating').value,residentsOnly,residentKey].join('|');
   const filterChanged=filterKey!==lastFilter;
   if(filterChanged){
     page=0;lastFilter=filterKey;
     matches=Object.keys(animals).filter(type=>{
       const animal=animals[type];
-      return !!species[type]===(group==='fish') && searchable[type].includes(query) &&
+      return !!species[type]===(group==='fish') && (!residentsOnly || residentTypes.has(type)) &&
+        searchable[type].includes(query) &&
         (!$('reef-rating').value || animal.rating===$('reef-rating').value);
     });
   }
@@ -202,15 +205,18 @@ function refresh(){
   });
   const noMatches=$('no-matches');
   if(matches.length){noMatches.hidden=true;noMatches.textContent='';}
-  else if(noMatches.hidden){
+  else{
     noMatches.hidden=false;
-    requestAnimationFrame(()=>{if(!noMatches.hidden)noMatches.textContent='No matching species.';});
+    const message=residentsOnly?'No residents match these filters.':'No matching species.';
+    if(noMatches.textContent!==message)requestAnimationFrame(()=>{if(!noMatches.hidden)noMatches.textContent=message;});
   }
   $('life-stage').hidden=group!=='fish';
   $('growth-note').hidden=group!=='fish' || stage!=='young';
   for(const id of ['young','mature'])$(id).setAttribute('aria-pressed',String(id===stage));
   $('show-fish').setAttribute('aria-pressed',String(group==='fish'));
   $('show-inverts').setAttribute('aria-pressed',String(group==='inverts'));
+  $('show-residents').textContent=residentsOnly?'Show all':'In my reef';
+  $('show-residents').setAttribute('aria-pressed',String(residentsOnly));
 }
 function change(type,adding,age=stage){
   if(state.drift || !Object.hasOwn(animals,type))return;
@@ -239,6 +245,7 @@ for(const [id,step] of [['previous-page',-1],['next-page',1]])$(id).onclick=()=>
   page+=step;refresh();$('library').scrollTop=0;
 };
 $('search-animals').oninput=refresh;
+$('show-residents').onclick=()=>{residentsOnly=!residentsOnly;refresh();};
 for(const [id,next] of [['show-fish','fish'],['show-inverts','inverts']])$(id).onclick=()=>{
   if(group===next)return;
   group=next;$('search-animals').value='';$('library').scrollTop=0;refresh();
