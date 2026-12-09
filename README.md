@@ -10,12 +10,14 @@ Reefglass is an offline, zero-dependency saltwater aquarium simulator for browse
 
 ## Start here: your first Reefglass PR
 
-Try the live demo above, then pick a starter task. Neither requires Xcode.
+Try the live demo above, then pick a task that fits your setup:
 
-- **[Browser UI: Show only animals in My Reef (#8)](https://github.com/opethlike/reefglass-aquarium/issues/8)**: Add a resident filter to the animal picker. Try it locally with a Kole tang and a snail.
-- **[Node.js: Run the tests on pull requests (#10)](https://github.com/opethlike/reefglass-aquarium/issues/10)**: Help contributors see whether their changes pass the existing test suite on Node 22.
+- **[Node.js: Run the tests on pull requests (#10)](https://github.com/opethlike/reefglass-aquarium/issues/10)**: No Xcode needed. Make the existing test suite visible to contributors on Node 22.
+- **[Apple TV: Fix catalog search for apostrophes (#3)](https://github.com/opethlike/reefglass-aquarium/issues/3)**: Requires Xcode and the tvOS simulator. Make “Haddons Carpet” match Haddon’s Carpet Anemone with or without an apostrophe.
 
-Check the issue for current availability and comment before starting so nobody duplicates your work. [Contributor setup and browser smoke test](CONTRIBUTING.md).
+Check the issue and leave a comment before starting so nobody duplicates your work. [Contributor setup and browser smoke test](CONTRIBUTING.md).
+
+**Already has a PR:** the resident filter ([#91](https://github.com/opethlike/reefglass-aquarium/pull/91)), fullscreen error message ([#85](https://github.com/opethlike/reefglass-aquarium/pull/85)), and touch volume controls ([#89](https://github.com/opethlike/reefglass-aquarium/pull/89)) are in review. Please pick a different issue rather than opening a second fix.
 
 ![A blue tang and clownfish swimming above coral in Reefglass](Reefglass%20Preview.jpg)
 
