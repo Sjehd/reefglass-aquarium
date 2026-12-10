@@ -51,15 +51,22 @@ function openPreview(localStorage,host){
     search=query;rating=filter;
     document.getElementById('reef-rating').onchange();
     return cards.map(card=>card.querySelector('.rating').textContent);
+  },searchTypes(query,filter=''){
+    search=query;rating=filter;
+    document.getElementById('reef-rating').onchange();
+    return cards.map(card=>card.dataset.type);
   }};
 }
 
 test('collection cards show the rating source and identify unrated species',()=>{
-  const {searchCards}=openPreview({getItem:()=>null});
+  const {searchCards,searchTypes}=openPreview({getItem:()=>null});
   assert.deepEqual(searchCards('flame angelfish'),['Reef with caution · LiveAquaria']);
   assert.ok(searchCards('blue tang','Yes').includes('Reef compatible · LiveAquaria'));
   assert.deepEqual(searchCards('green mandarin'),['Unrated']);
   assert.deepEqual(searchCards('green mandarin','Yes'),[]);
+  assert.deepEqual(searchTypes('green mandarin','Unrated'),['green-mandarin']);
+  assert.deepEqual(searchTypes('blue tang','Unrated'),[]);
+  assert.deepEqual(searchTypes('flame angelfish','Unrated'),[]);
   assert.deepEqual(searchCards('flame angelfish','Yes'),[]);
 });
 

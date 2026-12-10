@@ -14,7 +14,7 @@ test('Unrated selection also filters invertebrates',()=>{
 });
 test('All, Reef compatible, and Reef with caution preserve their existing results',()=>{
   const all=filterByRating(allTypes,animals,''),compatible=filterByRating(allTypes,animals,'Yes'),caution=filterByRating(allTypes,animals,'With Caution');
-  assert.equal(all.length,allTypes.length); assert.ok(compatible.includes('blue-tang')); assert.ok(!compatible.includes('flame'));
+  assert.deepEqual(all,allTypes); assert.ok(compatible.includes('blue-tang')); assert.ok(!compatible.includes('flame'));
   assert.ok(caution.includes('flame')); assert.ok(!caution.includes('blue-tang'));
 });
 test('Unrated is a child of the compatibility dropdown and app.js uses the tested filter',()=>{
