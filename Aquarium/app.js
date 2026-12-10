@@ -257,9 +257,10 @@ for(const id of ['young','mature'])$(id).onclick=()=>{stage=id;refresh();};
 $('cards').addEventListener('click',e=>{
   const button=e.target.closest('button');if(!button)return;
   const type=button.closest('.card').dataset.type;
-  if(button.classList.contains('remove')){
-    ReefFocus.handleRemoveClick(button,document.activeElement,e.detail===0,$('show-residents'),()=>change(type,false));
-  }else change(type,true);
+  const focusApi=window.ReefFocus;
+  if(focusApi && typeof focusApi.handleCardClick==='function'){
+    focusApi.handleCardClick(button,document.activeElement,e.detail===0,$('show-residents'),change);
+  }else change(type,!button.classList.contains('remove'));
 });
 function wake(){
   clearTimeout(idleTimer);document.body.classList.remove('idle');

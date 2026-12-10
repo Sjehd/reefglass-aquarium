@@ -18,5 +18,14 @@
     }
     return restored;
   }
-  return { handleRemoveClick };
+  function handleCardClick(button, activeElement, keyboardActivation, target, change) {
+    if (!button || typeof change !== 'function') return false;
+    const type = button.closest('.card').dataset.type;
+    if (button.classList.contains('remove')) {
+      return handleRemoveClick(button, activeElement, keyboardActivation, target, () => change(type, false));
+    }
+    change(type, true);
+    return false;
+  }
+  return { handleRemoveClick, handleCardClick };
 });
