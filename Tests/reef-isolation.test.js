@@ -8,15 +8,18 @@ test('two fresh reefs do not share tank state',()=>{
   // The containers and resident objects must be independent.
   assert.notEqual(a.fish,b.fish);
   assert.notEqual(a.inverts,b.inverts);
-  assert.notEqual(a.fish[0],b.fish[0]);
-  assert.notEqual(a.inverts[0],b.inverts[0]);
+  const residentsA=[...a.fish,...a.inverts];
+  const residentsB=[...b.fish,...b.inverts];
+  assert.equal(new Set([...residentsA,...residentsB]).size,residentsA.length+residentsB.length,
+    'no fish or invertebrate object may be shared between reefs');
 
   // Remember the second tank's values before touching the first.
   const fishB=b.fish.map(f=>({...f}));
   const invertsB=b.inverts.map(f=>({...f}));
 
-  // Mutate the first tank: resident data, a fish removal, an invert add.
-  a.fish[0].born=99999;
+  // Edit every resident in the first reef, then remove a fish and add an invert.
+  for(const [index,fish] of a.fish.entries())fish.born=99999+index;
+  for(const [index,invert] of a.inverts.entries())invert.born=99999+index;
   assert.equal(Reef.remove(a,'blue-tang'),true);
   assert.equal(Reef.add(a,'tuxedo-urchin'),true);
   assert.equal(a.fish.length,5);
