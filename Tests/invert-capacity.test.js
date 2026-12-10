@@ -11,14 +11,15 @@ test('a full reef can reuse a freed invertebrate spot',()=>{
   assert.equal(tank.inverts.length,Reef.invertLimit);
 
   // At capacity the next animal is rejected and the tank is untouched.
-  const full=JSON.parse(JSON.stringify(tank.inverts));
+  const full=structuredClone(tank);
+  const fullInverts=structuredClone(tank.inverts);
   assert.equal(Reef.add(tank,'trochus'),false);
-  assert.deepEqual(tank.inverts,full);
+  assert.deepEqual(tank,full,'a rejected add must leave the entire tank unchanged');
 
   // Free one spot, then add a replacement of a different species.
   assert.equal(Reef.remove(tank,'trochus'),true);
   const occupiedAfterRemoval=new Set(tank.inverts.map(f=>f.site));
-  const freedSite=full.find(f=>!occupiedAfterRemoval.has(f.site)).site;
+  const freedSite=fullInverts.find(f=>!occupiedAfterRemoval.has(f.site)).site;
   assert.equal(Reef.add(tank,'porcelain-crab'),true);
   assert.equal(tank.inverts.length,Reef.invertLimit);
 
