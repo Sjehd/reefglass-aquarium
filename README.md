@@ -10,16 +10,15 @@ Reefglass is an offline, zero-dependency saltwater aquarium simulator for browse
 
 ## Start here: your first Reefglass PR
 
-Try the live demo above, then pick one of these unclaimed browser tasks. Open `Aquarium/index.html` from your checkout to test it. No Xcode, server, or packages needed.
+Try the live demo above, then pick one small task below. None requires Xcode. Each issue starts with a self-contained first contribution; you do not need to take on the full issue.
 
-- **[Filter for unrated species (#107)](https://github.com/opethlike/reefglass-aquarium/issues/107):** Add an **Unrated** choice to the catalog’s reef compatibility filter. A small HTML and JavaScript change.
-- **[Keep focus after removing a resident (#108)](https://github.com/opethlike/reefglass-aquarium/issues/108):** When keyboard users remove the last resident of a species, keep focus in the collection. A small JavaScript change.
+- **[Test saved Drifting Reef schedules (#66)](https://github.com/opethlike/reefglass-aquarium/issues/66):** Add Node tests for the default and maximum visitor arrival times.
+- **[Catch orphaned diet records (#65)](https://github.com/opethlike/reefglass-aquarium/issues/65):** Add a Node check that each diet key names a fish in the catalog.
+- **[Reveal faded controls on keyboard focus (#68)](https://github.com/opethlike/reefglass-aquarium/issues/68):** Make the toolbar visible when someone tabs to one of its controls.
 
-Leave a comment on the issue before starting so two people don’t work on the same fix. See the [contributor guide](CONTRIBUTING.md) for the offline smoke test and `npm test`.
+Comment on the issue before starting so two people don’t work on the same fix. The [contributor guide](CONTRIBUTING.md) covers the offline browser smoke test and `npm test`.
 
-Other ways to help: [Node 22 checks in GitHub Actions (#10)](https://github.com/opethlike/reefglass-aquarium/issues/10) or [Apple TV search punctuation (#3)](https://github.com/opethlike/reefglass-aquarium/issues/3) (Xcode and the tvOS simulator).
-
-**Already in review:** [input-method Escape (#102)](https://github.com/opethlike/reefglass-aquarium/pull/102), [invertebrate capacity test (#105)](https://github.com/opethlike/reefglass-aquarium/pull/105), [tank isolation test (#106)](https://github.com/opethlike/reefglass-aquarium/pull/106), [offline artwork (#97)](https://github.com/opethlike/reefglass-aquarium/pull/97), [animal sorting (#81)](https://github.com/opethlike/reefglass-aquarium/pull/81), [fullscreen errors (#85)](https://github.com/opethlike/reefglass-aquarium/pull/85), [touch volume (#89)](https://github.com/opethlike/reefglass-aquarium/pull/89), and [visitor list (#90)](https://github.com/opethlike/reefglass-aquarium/pull/90). Please pick an available task rather than opening a second fix.
+**Already in review:** [Unrated filter (#110)](https://github.com/opethlike/reefglass-aquarium/pull/110), [resident-removal focus (#109)](https://github.com/opethlike/reefglass-aquarium/pull/109), [Apple TV search (#112)](https://github.com/opethlike/reefglass-aquarium/pull/112), [input-method Escape (#102)](https://github.com/opethlike/reefglass-aquarium/pull/102), [invertebrate capacity test (#105)](https://github.com/opethlike/reefglass-aquarium/pull/105), [tank isolation test (#106)](https://github.com/opethlike/reefglass-aquarium/pull/106), [offline artwork (#97)](https://github.com/opethlike/reefglass-aquarium/pull/97), [animal sorting (#81)](https://github.com/opethlike/reefglass-aquarium/pull/81), [fullscreen errors (#85)](https://github.com/opethlike/reefglass-aquarium/pull/85), [touch volume (#89)](https://github.com/opethlike/reefglass-aquarium/pull/89), and [visitor list (#90)](https://github.com/opethlike/reefglass-aquarium/pull/90). Please pick an available task instead of opening a second fix.
 
 ![A blue tang and clownfish swimming above coral in Reefglass](Reefglass%20Preview.jpg)
 
