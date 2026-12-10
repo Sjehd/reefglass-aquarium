@@ -9,7 +9,7 @@ footer{bottom:0;align-items:flex-end;padding:30px clamp(24px,3.7vw,68px) 34px}.r
 #growth-note{font-size:11px;line-height:1.45;color:#bad0c9}
 @media(prefers-reduced-motion:reduce){.chrome,.wash,#library{animation:none;transition:none}}
 
-.collection-tools{display:grid;gap:9px;margin:0 0 13px}.choices{display:flex;gap:3px;padding:3px;border:1px solid #819e973d;border-radius:9px;background:#0b2228}.choices button{flex:1;padding:6px 9px;border-radius:6px;color:#b6cbc5;font-size:12px}.choices button[aria-pressed=true]{background:#355451;color:#f7f2df;font-weight:650}#search-animals{width:100%;font:inherit;font-size:12px;color:#edf3e8;background:#0d272d;border:1px solid #6f90886b;border-radius:8px;padding:8px 10px}#search-animals::placeholder{color:#a4b9b1}.life-stage{display:flex;align-items:center;justify-content:space-between;color:#c4d3cb;font-size:11px}.life-stage .choices button{padding:4px 10px}.measure{display:block;color:#b5cbc4;font-size:10px;margin-top:3px}.fish-name{white-space:normal}.card{display:flex;flex-direction:column}.card .add{flex:1}.card-controls{min-height:31px}#no-matches{padding:12px 0;color:#c4d3cb;font-size:12px}
+.collection-tools{display:grid;gap:9px;margin:0 0 13px}.choices{display:flex;gap:3px;padding:3px;border:1px solid #819e973d;border-radius:9px;background:#0b2228}.choices button{flex:1;padding:6px 9px;border-radius:6px;color:#b6cbc5;font-size:12px}.choices button[aria-pressed=true]{background:#355451;color:#f7f2df;font-weight:650}#show-residents{width:100%;padding:7px 10px;border:1px solid #819e973d;border-radius:9px;background:#0b2228;color:#b6cbc5;font:12px var(--sans);text-align:left;cursor:pointer}#show-residents[aria-pressed=true]{background:#355451;border-color:#6f90886b;color:#f7f2df;font-weight:650}#show-residents:focus-visible{outline:2px solid #f8d29f;outline-offset:3px}#search-animals{width:100%;font:inherit;font-size:12px;color:#edf3e8;background:#0d272d;border:1px solid #6f90886b;border-radius:8px;padding:8px 10px}#search-animals::placeholder{color:#a4b9b1}.life-stage{display:flex;align-items:center;justify-content:space-between;color:#c4d3cb;font-size:11px}.life-stage .choices button{padding:4px 10px}.measure{display:block;color:#b5cbc4;font-size:10px;margin-top:3px}.fish-name{white-space:normal}.card{display:flex;flex-direction:column}.card .add{flex:1}.card-controls{min-height:31px}#no-matches{padding:12px 0;color:#c4d3cb;font-size:12px}
 
 #reef-rating{width:100%;color:var(--cream);background:#0d272d;border:1px solid #6f90886b;border-radius:8px;padding:6px;font:12px var(--sans)}
 #search-animals:focus-visible,#reef-rating:focus-visible{outline:2px solid #f8d29f;outline-offset:3px}
@@ -51,7 +51,7 @@ CSS
 .phone .view-tools{gap:4px}
 .phone .wordmark{font-size:22px;gap:4px}
 .phone .wordmark i{width:22px;height:22px}
-.phone .square,.phone #reef-mode,.phone #picker,.phone .choices button,.phone #pages button,.phone .tank-transfer button{min-height:44px}
+.phone .square,.phone #reef-mode,.phone #picker,.phone .choices button,.phone #show-residents,.phone #pages button,.phone .tank-transfer button{min-height:44px}
 .phone .square{min-width:44px;padding:11px}
 .phone #reef-mode{padding:0 6px}
 .phone #share-reef{min-height:44px}
