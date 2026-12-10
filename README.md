@@ -10,14 +10,17 @@ Reefglass is an offline, zero-dependency saltwater aquarium simulator for browse
 
 ## Start here: your first Reefglass PR
 
-Try the live demo above, then pick a task that fits your setup:
+Try the live demo above, then pick a small task. All three run locally without Xcode, an account, or an API key.
 
-- **[Node.js: Run the tests on pull requests (#10)](https://github.com/opethlike/reefglass-aquarium/issues/10)**: No Xcode needed. Make the existing test suite visible to contributors on Node 22.
-- **[Apple TV: Fix catalog search for apostrophes (#3)](https://github.com/opethlike/reefglass-aquarium/issues/3)**: Requires Xcode and the tvOS simulator. Make “Haddons Carpet” match Haddon’s Carpet Anemone with or without an apostrophe.
+- **[Browser: Keep the In my reef button label steady (#92)](https://github.com/opethlike/reefglass-aquarium/issues/92)**: Toggle the filter twice and check that the label stays put while the pressed state changes.
+- **[Node.js: Check offline invertebrate portraits (#93)](https://github.com/opethlike/reefglass-aquarium/issues/93)**: Add a test that catches missing or malformed artwork for snails, shrimp, and the rest of the catalog.
+- **[Browser: Keep keyboard focus on the catalog pager (#94)](https://github.com/opethlike/reefglass-aquarium/issues/94)**: Use the keyboard to reach the first and last pages without losing your place.
+
+Other starters: [run the Node 22 tests in GitHub Actions (#10)](https://github.com/opethlike/reefglass-aquarium/issues/10) or [fix Apple TV search for apostrophes (#3)](https://github.com/opethlike/reefglass-aquarium/issues/3) (Xcode and the tvOS simulator).
 
 Check the issue and leave a comment before starting so nobody duplicates your work. [Contributor setup and browser smoke test](CONTRIBUTING.md).
 
-**Already has a PR:** the resident filter ([#91](https://github.com/opethlike/reefglass-aquarium/pull/91)), fullscreen error message ([#85](https://github.com/opethlike/reefglass-aquarium/pull/85)), and touch volume controls ([#89](https://github.com/opethlike/reefglass-aquarium/pull/89)) are in review. Please pick a different issue rather than opening a second fix.
+**Already has a PR:** animal sorting ([#81](https://github.com/opethlike/reefglass-aquarium/pull/81)), fullscreen error messages ([#85](https://github.com/opethlike/reefglass-aquarium/pull/85)), touch volume controls ([#89](https://github.com/opethlike/reefglass-aquarium/pull/89)), and the visitor list ([#90](https://github.com/opethlike/reefglass-aquarium/pull/90)). Please pick a different issue rather than opening a second fix.
 
 ![A blue tang and clownfish swimming above coral in Reefglass](Reefglass%20Preview.jpg)
 
