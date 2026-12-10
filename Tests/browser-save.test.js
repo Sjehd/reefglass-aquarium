@@ -6,6 +6,7 @@ const vm=require('node:vm');
 const {Reef,species,invertebrates}=require('../Aquarium/tank.js');
 const animals={...species,...invertebrates};
 const normalizeAnimalSearch=require('../Aquarium/search.js');
+const {matchesRating}=require('../Aquarium/search.js');
 
 const app=readFileSync(join(__dirname,'../Aquarium/app.js'),'utf8');
 const storageKey='reefglass-display-v2',fish='kole-tang';
@@ -42,7 +43,7 @@ function openPreview(localStorage,host){
     addEventListener:(name,callback)=>events.set(name,callback)
   };
   vm.runInNewContext(app,{
-    window,document,localStorage,Reef,species,animals,normalizeAnimalSearch,performance,location:{hash:''},
+    window,document,localStorage,Reef,species,animals,normalizeAnimalSearch,matchesRating,performance,location:{hash:''},
     waterPlayer:()=>audio,createScene:()=>new Promise(()=>{}),
     setTimeout:()=>0,clearTimeout(){},requestAnimationFrame:callback=>callback()
   });

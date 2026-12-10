@@ -5,7 +5,11 @@ const normalizeAnimalSearch=text=>text.toLowerCase().normalize('NFD')
 const residentTypeSet=(fish=[],inverts=[])=>new Set(
   [...fish,...inverts].map(animal=>animal.type).filter(Boolean)
 );
+const matchesRating=(animal,rating)=>!rating || (rating==='Unrated'
+  ? animal.rating!=='Yes' && animal.rating!=='With Caution'
+  : animal.rating===rating);
 if(typeof module!=='undefined'){
   module.exports=normalizeAnimalSearch;
   module.exports.residentTypeSet=residentTypeSet;
+  module.exports.matchesRating=matchesRating;
 }
