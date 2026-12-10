@@ -7,10 +7,16 @@
   function handleRemoveClick(button, activeElement, keyboardActivation, target, remove) {
     if (!button || typeof remove !== 'function') return false;
     const wasFocused = activeElement === button;
-    remove();
-    if (!target || !wasFocused || !keyboardActivation || (button.isConnected && !button.disabled)) return false;
-    target.focus({ preventScroll: true });
-    return true;
+    let restored = false;
+    try {
+      remove();
+    } finally {
+      if (target && wasFocused && keyboardActivation && (!button.isConnected || button.disabled)) {
+        target.focus({ preventScroll: true });
+        restored = true;
+      }
+    }
+    return restored;
   }
   return { handleRemoveClick };
 });
