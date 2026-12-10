@@ -24,4 +24,8 @@ test('Unrated is a child of the compatibility dropdown and app.js uses the teste
   assert.match(select[1],/<option value="Unrated">Unrated<\/option>/);
   const app=fs.readFileSync(path.join(__dirname,'..','Aquarium','app.js'),'utf8');
   assert.match(app,/matches=filterByRating\(matches,animals,\$\('reef-rating'\)\.value\)/);
+  assert.match(html,/src="search\.js\?v=reefglass-20261210"/);
+  assert.match(html,/src="app\.js\?v=reefglass-20261210"/);
+  const readme=fs.readFileSync(path.join(__dirname,'..','README.md'),'utf8');
+  assert.doesNotMatch(readme,/#107/);
 });
