@@ -243,7 +243,10 @@ function change(type,adding,age=stage){
 window.reefAddFish=(type,age='mature')=>change(type,true,age);
 $('reef-rating').onchange=refresh;
 for(const [id,step] of [['previous-page',-1],['next-page',1]])$(id).onclick=()=>{
+  const button=$(id),opposite=$(id==='next-page'?'previous-page':'next-page');
+  const pressedWasFocused=document.activeElement===button;
   page+=step;refresh();$('library').scrollTop=0;
+  if(pressedWasFocused&&button.disabled&&!opposite.disabled)opposite.focus({preventScroll:true});
 };
 $('search-animals').oninput=refresh;
 $('show-residents').onclick=()=>{residentsOnly=!residentsOnly;refresh();};
