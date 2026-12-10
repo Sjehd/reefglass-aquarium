@@ -8,8 +8,10 @@ const residentTypeSet=(fish=[],inverts=[])=>new Set(
 const matchesRating=(animal,rating)=>!rating || (rating==='Unrated'
   ? animal.rating!=='Yes' && animal.rating!=='With Caution'
   : animal.rating===rating);
+const filterByRating=(types,animals,rating)=>types.filter(type=>matchesRating(animals[type],rating));
 if(typeof module!=='undefined'){
   module.exports=normalizeAnimalSearch;
   module.exports.residentTypeSet=residentTypeSet;
   module.exports.matchesRating=matchesRating;
+  module.exports.filterByRating=filterByRating;
 }
