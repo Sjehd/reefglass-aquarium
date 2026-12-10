@@ -1,30 +1,29 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
-const {restoreAfterRemoval}=require('../Aquarium/focus.js');
-
-test('keyboard removal moves focus to the resident filter only when the focused button is removed',()=>{
-  const calls=[];
-  const target={focus:options=>calls.push(options)};
-  const removedButton={isConnected:false};
-  assert.equal(restoreAfterRemoval(removedButton,true,true,target),true);
-  assert.deepEqual(calls,[{preventScroll:true}]);
+const {handleRemoveClick}=require('../Aquarium/focus.js');
+function fixture({focused=true,keyboard=true,removed=true,disabled=false}={}) {
+  const calls=[],button={isConnected:!removed,disabled},target={focus:options=>calls.push(options)};
+  const result=handleRemoveClick(button,focused?button:{},keyboard,target,()=>{});
+  return {calls,result};
+}
+test('keyboard removal of a focused button restores focus when it is removed',()=>{
+  const {calls,result}=fixture(); assert.equal(result,true); assert.deepEqual(calls,[{preventScroll:true}]);
 });
-
-test('removing one of several residents keeps focus on the still-connected button',()=>{
-  const target={focus(){assert.fail('focus must remain on the existing button');}};
-  assert.equal(restoreAfterRemoval({isConnected:true},true,true,target),false);
+test('keyboard removal restores focus when the connected Remove button becomes disabled',()=>{
+  const {calls,result}=fixture({removed:false,disabled:true}); assert.equal(result,true); assert.deepEqual(calls,[{preventScroll:true}]);
 });
-
-test('pointer clicks and removals from an unfocused control do not steal focus',()=>{
-  const target={focus(){assert.fail('focus must not move');}};
-  assert.equal(restoreAfterRemoval({isConnected:false},true,false,target),false);
-  assert.equal(restoreAfterRemoval({isConnected:false},false,true,target),false);
+test('focus stays on a connected and usable button when other residents remain',()=>{
+  const {calls,result}=fixture({removed:false}); assert.equal(result,false); assert.deepEqual(calls,[]);
 });
-
-test('browser loads the focus helper before the aquarium click handler uses it',()=>{
+test('pointer activation and an unfocused button do not steal focus',()=>{
+  assert.equal(fixture({keyboard:false}).result,false); assert.equal(fixture({focused:false}).result,false);
+});
+test('browser loads both required scripts in the correct order',()=>{
   const html=fs.readFileSync(path.join(__dirname,'..','Aquarium','index.html'),'utf8');
+  const focusIndex=html.indexOf('src="focus.js"'),appIndex=html.indexOf('src="app.js"');
+  assert.notEqual(focusIndex,-1,'focus.js must be present'); assert.notEqual(appIndex,-1,'app.js must be present');
+  assert.ok(focusIndex<appIndex,'focus.js must load before app.js');
   const app=fs.readFileSync(path.join(__dirname,'..','Aquarium','app.js'),'utf8');
-  assert.ok(html.indexOf('focus.js')<html.indexOf('app.js'));
-  assert.match(app,/ReefFocus\.restoreAfterRemoval\(button,wasFocused,e\.detail===0,\$\('show-residents'\)\)/);
+  assert.match(app,/ReefFocus\.handleRemoveClick\(button,document\.activeElement,e\.detail===0,\$\('show-residents'\),\(\)=>change\(type,false\)\)/);
 });

@@ -256,10 +256,10 @@ for(const [id,next] of [['show-fish','fish'],['show-inverts','inverts']])$(id).o
 for(const id of ['young','mature'])$(id).onclick=()=>{stage=id;refresh();};
 $('cards').addEventListener('click',e=>{
   const button=e.target.closest('button');if(!button)return;
-  const removing=button.classList.contains('remove');
-  const wasFocused=document.activeElement===button;
-  change(button.closest('.card').dataset.type,!removing);
-  if(removing)ReefFocus.restoreAfterRemoval(button,wasFocused,e.detail===0,$('show-residents'));
+  const type=button.closest('.card').dataset.type;
+  if(button.classList.contains('remove')){
+    ReefFocus.handleRemoveClick(button,document.activeElement,e.detail===0,$('show-residents'),()=>change(type,false));
+  }else change(type,true);
 });
 function wake(){
   clearTimeout(idleTimer);document.body.classList.remove('idle');
