@@ -34,6 +34,7 @@ if(sharedHash){
     if(!shared){
       previewing=false
       history.replaceState(null,'',location.pathname+location.search)
+      showMode()
       notify('That shared reel link could not be opened.',6000)
       return
     }

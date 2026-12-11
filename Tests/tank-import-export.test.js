@@ -311,3 +311,23 @@ test('shared preview stays read-only until Save to my Reef is selected',async()=
   const savedAfterEdit=JSON.parse(preview.values.get(storageKey));
   assert.equal(savedAfterEdit.fish.length,before.fish.length+1);
 });
+
+
+test('an invalid shared link restores the saved reef editing controls',async()=>{
+  const saved=Reef.fresh();
+  const invalid=openBrowserApp(saved,{
+    location:{hash:'#reef=broken',pathname:'/',search:''},
+    history:{replaceState(){}},
+    unpackText:async()=>{throw new Error('invalid shared link');}
+  });
+  for(let attempt=0;attempt<50;attempt++){
+    if(invalid.elements.get('reef-mode')?.disabled===false)break;
+    await new Promise(resolve=>setTimeout(resolve,10));
+  }
+  assert.equal(invalid.elements.get('reef-mode').disabled,false);
+  assert.equal(invalid.elements.get('import-tank').disabled,false);
+  const before=JSON.parse(invalid.window.reefSnapshot());
+  invalid.window.reefAddFish('ocellaris');
+  const after=JSON.parse(invalid.values.get(storageKey));
+  assert.equal(after.fish.length,before.fish.length+1);
+});
