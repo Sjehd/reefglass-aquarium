@@ -35,6 +35,7 @@ if(sharedHash){
       previewing=false
       history.replaceState(null,'',location.pathname+location.search)
       showMode()
+      refresh()
       notify('That shared reel link could not be opened.',6000)
       return
     }
@@ -45,7 +46,7 @@ if(sharedHash){
     $('shared-text').textContent='Viewing a shared reef('+state.fish.length+'fish.'+state.inverts.length+' inverts)'
     $('shared-banner').hidden=false
     showMode()
-    if(scene)scene.loadResidents().then(()=>scene.draw()).catch(()=>notify('A shared reef portrait could not be opened.'))
+    loadSceneResidents('A shared reef portrait could not be opened.')
   })
 }
 async function readSharedReef(hash){
@@ -80,6 +81,20 @@ $('share-reef').onclick=async()=>{
   }
 }
 let scene, quiet=false, desktop=false, idleTimer,toastTimer,desktopTimer;
+let sceneDrawPaused=false,residentLoadGeneration=0;
+function loadSceneResidents(errorMessage='A reef portrait could not be opened.'){
+  if(!scene)return;
+  const generation=++residentLoadGeneration;
+  sceneDrawPaused=true;
+  scene.loadResidents().then(()=>{
+    if(generation!==residentLoadGeneration)return;
+    sceneDrawPaused=false;
+    scene.draw();
+  }).catch(()=>{
+    if(generation===residentLoadGeneration)sceneDrawPaused=false;
+    notify(errorMessage);
+  });
+}
 let saveFailed=false;
 // WebKit can suspend animation behind the desktop or lock screen. Sampling
 // elapsed session time on draw, interaction and save keeps growth independent
@@ -304,7 +319,7 @@ async function importTankFile(file){
   clockSample=performance.now();
   if(state.drift)library(false);
   showSound();showMode();
-  scene?.draw();scene?.loadResidents().then(scene.draw).catch(()=>notify('A reef portrait could not be opened.'));
+  loadSceneResidents()
   refresh();save();
   notify(result.skipped?'Reef imported ('+result.skipped+' skipped).':'Reef imported.');
 }
@@ -322,7 +337,7 @@ function showMode(){
 window.reefSetDrift=on=>{
   if(previewing || !!state.drift===on)return;
   updateClock();Reef.setDrift(state,on);library(false);showMode();
-  scene?.draw();scene?.loadResidents().then(scene.draw).catch(()=>notify('A reef portrait could not be opened.'));
+  loadSceneResidents()
   save();
 };
 $('reef-mode').onchange=()=>window.reefSetDrift($('reef-mode').value==='drift');
@@ -341,7 +356,7 @@ $('full').onclick=fullscreen;document.addEventListener('fullscreenchange',()=>wi
 $('desktop').onclick=()=>post('desktop',true);
 function updateVisitors(){
   if(!scene || !Reef.tickDrift(state))return;
-  scene.loadResidents().catch(()=>notify('A visiting animal portrait could not be opened.'));
+  loadSceneResidents('A visiting animal portrait could not be opened.')
   refresh();save();
 }
 window.desktopChanged=on=>{
@@ -400,13 +415,13 @@ if(phone){
 }else document.addEventListener('visibilitychange',save);
 showMode();wake();
 createScene(waterStage,state).then(s=>{
-  scene=s;scene.loadResidents().catch(e=>notify(e.message));refresh();let previous=performance.now(),lastSave=previous,lastCollection=previous;
+  scene=s;loadSceneResidents();refresh();let previous=performance.now(),lastSave=previous,lastCollection=previous;
   function frame(now){
     requestAnimationFrame(frame);
     if(!sessionActive || now-previous<1000/30-1)return;
     updateClock();previous=now;
     updateVisitors();
-    scene.draw();
+    if(!sceneDrawPaused)scene.draw();
     if(!$('library').hidden && now-lastCollection>=1000){refresh();lastCollection=now;}
     if(now-lastSave>45000){save();lastSave=now;}
   }
