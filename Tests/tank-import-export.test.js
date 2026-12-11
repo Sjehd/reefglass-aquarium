@@ -20,9 +20,11 @@ function openBrowserApp(initialTank,overrides={}){
     setItem(key,value){values.set(key,value);}
   };
   let sceneDraws=0,loadCalls=0;
+  const sceneSequence=[];
   const fakeScene={
-    draw(){sceneDraws++;},
-    loadResidents(){loadCalls++;return Promise.resolve();},
+    draw(){sceneDraws++;sceneSequence.push('draw');},
+    loadResidents(){loadCalls++;sceneSequence.push('load');return Promise.resolve();},
+    loadArt(){return Promise.resolve();},
     youngPortrait:()=>false
   };
   const window={
@@ -69,7 +71,8 @@ function openBrowserApp(initialTank,overrides={}){
   });
   return {
     window,document,elements,storage,values,clicks,revoked,createdBlobs,
-    getSceneCounts:()=>({sceneDraws,loadCalls})
+    getSceneCounts:()=>({sceneDraws,loadCalls}),
+    getSceneSequence:()=>sceneSequence.slice()
   };
 }
 
@@ -228,15 +231,19 @@ test('browser export/import panel is hidden in native host mode',()=>{
   assert.equal(appEnv.document.getElementById('tank-transfer').hidden,true);
 });
 
-
 async function openSharedPreview(savedTank){
   const sharedLink=`#reef=${await packText(encodeReef(Reef.fresh()))}`;
   let reloads=0;
   const location={hash:sharedLink,pathname:'/aquarium',search:'',origin:'https://reef.example',reload(){reloads++;}};
   const history={replaceState(){location.hash='';}};
-  const preview=openBrowserApp(savedTank,{location,history,decodeReef,unpackText});
+  const delayedUnpackText=async packed=>{
+    await new Promise(resolve=>setTimeout(resolve,0));
+    return unpackText(packed);
+  };
+  const preview=openBrowserApp(savedTank,{location,history,decodeReef,unpackText:delayedUnpackText});
   for(let attempt=0;attempt<50;attempt++){
-    if(preview.elements.get('shared-text')?.textContent?.startsWith('Viewing a shared reef'))break;
+    const counts=preview.getSceneCounts();
+    if(preview.elements.get('shared-text')?.textContent?.startsWith('Viewing a shared reef') && counts.loadCalls>=2 && counts.sceneDraws>=1)break;
     await new Promise(resolve=>setTimeout(resolve,10));
   }
   assert.match(preview.elements.get('shared-text')?.textContent??'',/^Viewing a shared reef/);
@@ -268,4 +275,39 @@ test('shared home preview replaces stale Drifting Reef controls without overwrit
   const restored=openBrowserApp(JSON.parse(original));
   assert.equal(restored.elements.get('reef-mode').value,'drift');
   assert.equal(restored.elements.get('reef-title').textContent,'Drifting Reef');
+});
+
+test('shared preview loads its residents before drawing the shared reef',async()=>{
+  const saved={...Reef.fresh(),drift:{fish:[],inverts:[],nextAt:0,nextInvertAt:0}};
+  const preview=await openSharedPreview(saved);
+  const counts=preview.getSceneCounts();
+  assert.ok(counts.loadCalls>=2);
+  assert.ok(counts.sceneDraws>=1);
+  assert.deepEqual(preview.getSceneSequence().slice(-2),['load','draw']);
+});
+
+test('shared preview stays read-only until Save to my Reef is selected',async()=>{
+  const saved={...Reef.fresh(),drift:{fish:[],inverts:[],nextAt:0,nextInvertAt:0}};
+  const preview=await openSharedPreview(saved);
+  const before=JSON.parse(preview.window.reefSnapshot());
+  assert.equal(preview.elements.get('reef-mode').disabled,true);
+  assert.equal(preview.elements.get('import-tank').disabled,true);
+  preview.window.reefAddFish('ocellaris');
+  preview.window.reefSetDrift(true);
+  let importRead=false;
+  preview.elements.get('import-file').onchange({target:{files:[{
+    size:1,
+    async text(){importRead=true;return JSON.stringify(Reef.fresh());}
+  }]}});
+  const during=JSON.parse(preview.window.reefSnapshot());
+  assert.equal(during.fish.length,before.fish.length);
+  assert.equal(during.drift,undefined);
+  assert.equal(importRead,false);
+
+  preview.elements.get('shared-save').onclick();
+  assert.equal(preview.elements.get('reef-mode').disabled,false);
+  assert.equal(preview.elements.get('import-tank').disabled,false);
+  preview.window.reefAddFish('ocellaris');
+  const savedAfterEdit=JSON.parse(preview.values.get(storageKey));
+  assert.equal(savedAfterEdit.fish.length,before.fish.length+1);
 });
