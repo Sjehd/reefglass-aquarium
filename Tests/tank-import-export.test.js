@@ -6,8 +6,10 @@ const vm=require('node:vm');
 const {Reef,species,invertebrates}=require('../Aquarium/tank.js');
 const animals={...species,...invertebrates};
 const normalizeAnimalSearch=require('../Aquarium/search.js');
+const {encodeReef,decodeReef,packText,unpackText}=require('../Aquarium/share.js');
 
 const app=readFileSync(join(__dirname,'../Aquarium/app.js'),'utf8');
+const storageKey='reefglass-display-v2';
 
 function openBrowserApp(initialTank,overrides={}){
   const elements=new Map(),events=new Map(),clicks=[],revoked=[],createdBlobs=[];
@@ -224,4 +226,46 @@ test('browser export/import panel is hidden in native host mode',()=>{
   };
   const appEnv=openBrowserApp(null,{window:nativeWindow,localStorage:undefined});
   assert.equal(appEnv.document.getElementById('tank-transfer').hidden,true);
+});
+
+
+async function openSharedPreview(savedTank){
+  const sharedLink=`#reef=${await packText(encodeReef(Reef.fresh()))}`;
+  let reloads=0;
+  const location={hash:sharedLink,pathname:'/aquarium',search:'',origin:'https://reef.example',reload(){reloads++;}};
+  const history={replaceState(){location.hash='';}};
+  const preview=openBrowserApp(savedTank,{location,history,decodeReef,unpackText});
+  for(let attempt=0;attempt<50;attempt++){
+    if(preview.elements.get('shared-text')?.textContent?.startsWith('Viewing a shared reef'))break;
+    await new Promise(resolve=>setTimeout(resolve,10));
+  }
+  assert.match(preview.elements.get('shared-text')?.textContent??'',/^Viewing a shared reef/);
+  return {...preview,location,getReloads:()=>reloads};
+}
+
+test('shared home preview synchronizes mode UI when the saved reef is already home',async()=>{
+  const saved=Reef.fresh();
+  const preview=await openSharedPreview(saved);
+  assert.equal(preview.elements.get('reef-mode').value,'home');
+  assert.equal(preview.elements.get('reef-title').textContent,'Coral Lagoon');
+  assert.equal(preview.elements.get('picker').hidden,false);
+  const original=preview.values.get(storageKey);
+  preview.elements.get('shared-back').onclick();
+  assert.equal(preview.getReloads(),1);
+  assert.equal(preview.values.get(storageKey),original);
+});
+
+test('shared home preview replaces stale Drifting Reef controls without overwriting its saved state',async()=>{
+  const saved={...Reef.fresh(),drift:{fish:[],inverts:[],nextAt:0,nextInvertAt:0}};
+  const preview=await openSharedPreview(saved);
+  assert.equal(preview.elements.get('reef-mode').value,'home');
+  assert.equal(preview.elements.get('reef-title').textContent,'Coral Lagoon');
+  assert.equal(preview.elements.get('picker').hidden,false);
+  const original=preview.values.get(storageKey);
+  preview.elements.get('shared-back').onclick();
+  assert.equal(preview.getReloads(),1);
+  assert.equal(preview.values.get(storageKey),original);
+  const restored=openBrowserApp(JSON.parse(original));
+  assert.equal(restored.elements.get('reef-mode').value,'drift');
+  assert.equal(restored.elements.get('reef-title').textContent,'Drifting Reef');
 });

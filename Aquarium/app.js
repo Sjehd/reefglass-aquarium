@@ -40,10 +40,11 @@ if(sharedHash){
 
     const {desktop,waterSound,waterVolume,...rest}= shared
     Object.assign(state,rest)
+    if(!Object.hasOwn(shared,'drift'))delete state.drift
     $('shared-text').textContent='Viewing a shared reef('+state.fish.length+'fish.'+state.inverts.length+' inverts)'
     $('shared-banner').hidden=false
+    showMode()
     scene?.draw()
-    refresh()
   })
 }
 async function readSharedReef(hash){
