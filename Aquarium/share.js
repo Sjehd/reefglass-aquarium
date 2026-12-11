@@ -93,6 +93,32 @@ async function unpackText(text){
     const binary = atob(base64+ '='.repeat((4 - base64.length %4)%4))
     const bytes = Uint8Array.from(binary, (c)=>c.charCodeAt(0))
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))
-    return new Response(stream).text()
+    const reader = stream.getReader()
+    const decoder = new TextDecoder()
+    let decoded = ''
+    try{
+        while(true){
+            const {value,done} = await reader.read()
+            if(done) break
+            for(let offset = 0; offset < value.length; offset += 1024){
+                const bytes = value.subarray(offset, Math.min(offset + 1024, value.length))
+                const chunk = decoder.decode(bytes,{stream:true})
+                if(decoded.length + chunk.length > maxText){
+                    await reader.cancel()
+                    fail()
+                }
+                decoded += chunk
+            }
+        }
+        const finalChunk = decoder.decode()
+        if(decoded.length + finalChunk.length > maxText){
+            await reader.cancel()
+            fail()
+        }
+        return decoded + finalChunk
+    }
+    finally{
+        reader.releaseLock()
+    }
 }
 if(typeof module !== 'undefined')module.exports = {encodeReef,decodeReef,packText,unpackText}

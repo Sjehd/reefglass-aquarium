@@ -79,3 +79,21 @@ test('malformed and oversized text return null', () => {
     assert.equal(decodeReef(bad), null, JSON.stringify(bad));
   }
 });
+test('unpack accepts the maximum decoded payload length', async () => {
+  const text = 'x'.repeat(4000);
+  const packed = await packText(text);
+  assert.equal(await unpackText(packed), text);
+});
+
+test('unpack rejects a small compressed input that expands past the decoded limit', async () => {
+  const packed = await packText('x'.repeat(4001));
+  assert.ok(packed.length < 100, `compressed input length ${packed.length}`);
+  await assert.rejects(unpackText(packed), /bad share text/);
+});
+
+
+test('unpack counts decoded UTF-16 length across multibyte chunks', async () => {
+  const text = '🙂'.repeat(2000);
+  assert.equal(text.length, 4000);
+  assert.equal(await unpackText(await packText(text)), text);
+});
